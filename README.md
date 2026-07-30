@@ -1,75 +1,81 @@
-# React + TypeScript + Vite
+# 🚀 GitHub Profile Wrapped & Analytics
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive, high-performance web application that transforms public GitHub user data into an engaging "Wrapped" story presentation and comprehensive analytics dashboard.
 
-Currently, two official plugins are available:
+🌐 **Live Demo:** [github-profile-wrapped.vercel.app](https://github-profile-wrapped.vercel.app)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **🎁 Interactive Wrapped Story:** Slide-based experience revealing total stargazers, fork counts, repository stats, and developer personas.
+- **📊 Detailed Analytics Dashboard:** Instant overview of top repositories, tech stack distribution, primary language breakdown, and profile metrics.
+- **🏷️ Persona Classifier:** Automated developer archetype assignment (e.g., *Full-Stack Wizard*, *Open Source Icon*, *Systems Architect*).
+- **🎨 Dark GitHub Aesthetic:** Built with a GitHub-inspired dark color palette `#0d1117` and vibrant neon purple glowing accents.
+- **⌨️ Keyboard Navigation & Confetti:** Smooth left/right arrow key slide controls and celebration animations powered by `canvas-confetti`.
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 🛠️ Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Framework:** [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool:** [Vite](https://vite.dev/)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **API Integration:** [Octokit](https://github.com/octokit/rest.js) (GitHub REST API)
+- **Icons & Effects:** [Lucide React](https://lucide.dev/), `canvas-confetti`
+- **Deployment:** [Vercel](https://vercel.com/)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🏗️ Architecture & Project Structure
 
+Organized using **Atomic Design** & **Domain-Driven Architecture**:
+
+```text
+src/
+├── components/
+│   ├── ui/          # Atomic reusable primitives (Button, Card, Input, Spinner)
+│   └── common/      # App-wide layout organisms (Header, Footer)
+├── features/
+│   ├── profile/     # Profile domain logic, services, types & UI
+│   └── wrapped/     # Story presentation domain logic, slides & hooks
+└── lib/             # Global utilities
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🚀 Getting Started
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Prerequisites
 
-```
+- Node.js `^18.0.0` or higher
+- npm `^9.0.0` or higher
+
+### Local Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/<YOUR_USERNAME>/github-profile-wrapped.git
+   cd github-profile-wrapped
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+
+4. **Build for production:**
+   ```bash
+   npm run build
+   ```
+
+---
+
+## 📄 License
+
+Distributed under the MIT License.
