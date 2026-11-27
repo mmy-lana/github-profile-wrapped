@@ -46,7 +46,6 @@ export interface ProfileStats {
   topLanguages: LanguageStat[];
   primaryLanguage: string;
   totalRepos: number;
-  accountAgeYears: number;
   topRepo: GitHubRepo | null;
   developerArchetype: string;
 }

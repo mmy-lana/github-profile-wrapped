@@ -48,8 +48,37 @@ export function useGitHubProfile(): UseGitHubProfileReturn {
       return true;
     } catch (err: unknown) {
       setIsLoading(false);
-      const errObj = err as { status?: number; message?: string };
-      if (errObj.status === 404) {
+      const errObj = err as {
+        status?: number;
+        message?: string;
+        response?: { headers?: Record<string, string> };
+      };
+      const readHeader = (name: string): string | undefined => {
+        const value = errObj.response?.headers?.[name];
+        return value === undefined ? undefined : String(value);
+      };
+      // REL-001: distinguish GitHub rate limiting (403 with exhausted quota, or 429)
+      // from other failures and surface the quota reset time when the API reports it.
+      const isRateLimited =
+        errObj.status === 429 ||
+        (errObj.status === 403 && readHeader('x-ratelimit-remaining') === '0');
+      if (isRateLimited) {
+        const resetAtSec = Number(readHeader('x-ratelimit-reset'));
+        const retryAfterSec = Number(readHeader('retry-after'));
+        const waitSec = Number.isFinite(resetAtSec) && resetAtSec > 0
+          ? resetAtSec - Date.now() / 1000
+          : Number.isFinite(retryAfterSec) && retryAfterSec > 0
+            ? retryAfterSec
+            : null;
+        if (waitSec !== null && waitSec > 0) {
+          const waitMinutes = Math.max(1, Math.ceil(waitSec / 60));
+          setError(
+            `GitHub rate limit reached — try again in ${waitMinutes} minute${waitMinutes === 1 ? '' : 's'}.`
+          );
+        } else {
+          setError('GitHub rate limit reached. Please try again later.');
+        }
+      } else if (errObj.status === 404) {
         setError(`User "${username}" was not found on GitHub.`);
       } else {
         setError('Failed to fetch GitHub data. Please try again later.');

@@ -21,8 +21,14 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({ user, stats, onShare
       </div>
 
       <div>
-        <h3 className="text-2xl font-bold text-white">{user.name || user.login}&apos;s 2026 Wrapped</h3>
-        <p className="text-purple-400 text-sm font-medium">{stats.developerArchetype}</p>
+        {/* CONTENT-001: stats are all-time, so the heading must say so; the
+            edition year is derived, never hard-coded. */}
+        <h3 className="text-2xl font-bold text-white">
+          {user.name || user.login}&apos;s GitHub Wrapped — Lifetime Stats
+        </h3>
+        <p className="text-purple-400 text-sm font-medium">
+          {new Date().getFullYear()} edition · {stats.developerArchetype}
+        </p>
       </div>
 
       <div className="grid grid-cols-3 gap-3">

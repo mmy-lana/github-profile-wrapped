@@ -29,3 +29,22 @@
 .border-neon {
   border-color: rgba(168, 85, 247, 0.5);
 }
+
+/* A11Y-004: honour prefers-reduced-motion — decorative motion must not run
+   when the user asks for reduced motion. This neutralises Tailwind's
+   animate-bounce / animate-pulse utilities and transitions, and suppresses
+   the confetti canvas (canvas-confetti appends an unclassed <canvas>
+   directly to <body>). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  body > canvas {
+    display: none !important;
+  }
+}

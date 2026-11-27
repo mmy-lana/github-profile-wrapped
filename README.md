@@ -48,14 +48,14 @@ src/
 
 ### Prerequisites
 
-- Node.js `^18.0.0` or higher
+- Node.js `^20.19.0` or `>=22.12.0` (required by the Vite 8 toolchain)
 - npm `^9.0.0` or higher
 
 ### Local Installation
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/<YOUR_USERNAME>/github-profile-wrapped.git
+   git clone https://github.com/mmy-lana/github-profile-wrapped.git
    cd github-profile-wrapped
    ```
 
@@ -73,6 +73,12 @@ src/
    ```bash
    npm run build
    ```
+
+---
+
+## 🔒 Privacy & Data Handling
+
+This app is fully client-side. The username you enter is sent **directly from your browser** to the public [GitHub REST API](https://docs.github.com/en/rest), and profile avatars are loaded from `githubusercontent.com`. There is no backend, no analytics, and no data collection, storage, or tracking by this app — nothing you type ever passes through a server we operate.
 
 ---
 

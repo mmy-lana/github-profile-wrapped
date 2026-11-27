@@ -9,7 +9,8 @@ import { StatsCard } from './features/profile/components/StatsCard';
 import { SlideViewer } from './features/wrapped/components/SlideViewer';
 import { SummarySlide } from './features/wrapped/components/SummarySlide';
 import { useGitHubProfile } from './features/profile/hooks/useGitHubProfile';
-import { useWrappedData } from './features/wrapped/hooks/useWrappedData';
+import { sortReposByStars } from './features/profile/services/githubApi';
+import { useWrappedData, shareWrapped } from './features/wrapped/hooks/useWrappedData';
 import {
   Search,
   Star,
@@ -28,6 +29,7 @@ const PRESET_USERNAMES = ['torvalds', 'gaearon', 'sindresorhus', 'yyx990803'];
 
 export const App: React.FC = () => {
   const [usernameInput, setUsernameInput] = useState<string>('');
+  const [inputError, setInputError] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'dashboard' | 'wrapped'>('dashboard');
 
   const { isLoading, error, user, repos, stats, loadProfile } = useGitHubProfile();
@@ -35,8 +37,14 @@ export const App: React.FC = () => {
 
   const handleSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!usernameInput.trim()) return;
-    const success = await loadProfile(usernameInput);
+    const username = usernameInput.trim();
+    if (!username) {
+      // UI-002: empty submit must not be a silent no-op — show inline validation.
+      setInputError('Please enter a GitHub username.');
+      return;
+    }
+    setInputError('');
+    const success = await loadProfile(username);
     if (success) {
       goToSlide(0);
     }
@@ -44,6 +52,7 @@ export const App: React.FC = () => {
 
   const handlePresetClick = async (username: string) => {
     setUsernameInput(username);
+    setInputError('');
     const success = await loadProfile(username);
     if (success) {
       goToSlide(0);
@@ -56,7 +65,7 @@ export const App: React.FC = () => {
     switch (currentSlide) {
       case 0:
         return (
-          <div className="text-center space-y-4 animate-fade-in">
+          <div className="text-center space-y-4">
             <div className="inline-flex p-3 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40 shadow-neon">
               <Sparkles className="w-10 h-10 animate-bounce" />
             </div>
@@ -64,7 +73,8 @@ export const App: React.FC = () => {
               Ready for your <span className="text-purple-400">GitHub Wrapped</span>?
             </h2>
             <p className="text-gray-300 max-w-md mx-auto text-sm leading-relaxed">
-              Let&apos;s look back at @{user.login}&apos;s journey, top coding metrics, and developer persona.
+              Let&apos;s look back at @{user.login}&apos;s all-time journey — top coding metrics and
+              developer persona drawn from their whole public history.
             </p>
           </div>
         );
@@ -78,7 +88,7 @@ export const App: React.FC = () => {
             <p className="text-xs font-semibold text-purple-400 tracking-widest uppercase">Star Power</p>
             <h3 className="text-5xl font-extrabold text-white">{stats.totalStars}</h3>
             <p className="text-sm text-gray-300 max-w-sm mx-auto">
-              Total stargazers accumulated across your public repositories.
+              All-time stargazers accumulated across your public repositories.
             </p>
           </div>
         );
@@ -153,7 +163,22 @@ export const App: React.FC = () => {
         );
 
       case 5:
-        return <SummarySlide user={user} stats={stats} onShare={triggerConfetti} />;
+        return (
+          <SummarySlide
+            user={user}
+            stats={stats}
+            onShare={() => {
+              // "Celebrate & Share": celebrate with confetti AND share.
+              // A11Y-004: skip decorative confetti when reduced motion is preferred.
+              const prefersReducedMotion =
+                typeof window !== 'undefined' &&
+                typeof window.matchMedia === 'function' &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              if (!prefersReducedMotion) triggerConfetti();
+              void shareWrapped(user);
+            }}
+          />
+        );
 
       default:
         return null;
@@ -172,15 +197,21 @@ export const App: React.FC = () => {
               GitHub Profile <span className="text-purple-400 underline decoration-purple-500/50">Wrapped</span>
             </h1>
             <p className="text-sm sm:text-base text-gray-400">
-              Uncover developer analytics, top language distributions, and year-in-review stories instantly.
+              Uncover developer analytics, top language distributions, and shareable profile stories
+              instantly.
             </p>
           </div>
 
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2.5">
             <Input
+              aria-label="GitHub username"
               placeholder="Enter GitHub username (e.g. torvalds)"
               value={usernameInput}
-              onChange={(e) => setUsernameInput(e.target.value)}
+              onChange={(e) => {
+                setUsernameInput(e.target.value);
+                setInputError('');
+              }}
+              error={inputError}
               leftIcon={<Search className="w-4 h-4 text-gray-400" />}
               className="bg-[#161b22]"
             />
@@ -219,12 +250,20 @@ export const App: React.FC = () => {
 
         {/* Dynamic Profile & Stats View */}
         {user && stats && (
-          <div className="space-y-6 animate-fade-in">
+          <div className="space-y-6">
             {/* View Mode Switcher */}
             <div className="flex justify-center">
-              <div className="inline-flex p-1 bg-[#161b22] border border-[#30363d] rounded-xl">
+              <div
+                role="tablist"
+                aria-label="View mode"
+                className="inline-flex p-1 bg-[#161b22] border border-[#30363d] rounded-xl"
+              >
                 <button
                   type="button"
+                  role="tab"
+                  id="view-mode-dashboard"
+                  aria-controls="view-panel-dashboard"
+                  aria-selected={activeTab === 'dashboard'}
                   onClick={() => setActiveTab('dashboard')}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                     activeTab === 'dashboard'
@@ -237,6 +276,10 @@ export const App: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  id="view-mode-wrapped"
+                  aria-controls="view-panel-wrapped"
+                  aria-selected={activeTab === 'wrapped'}
                   onClick={() => setActiveTab('wrapped')}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                     activeTab === 'wrapped'
@@ -252,7 +295,12 @@ export const App: React.FC = () => {
 
             {/* Dashboard Mode */}
             {activeTab === 'dashboard' ? (
-              <div className="space-y-6">
+              <div
+                role="tabpanel"
+                id="view-panel-dashboard"
+                aria-labelledby="view-mode-dashboard"
+                className="space-y-6"
+              >
                 <ProfileHeader user={user} />
 
                 {/* Key Metrics Grid */}
@@ -293,7 +341,9 @@ export const App: React.FC = () => {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {repos.slice(0, 6).map((repo) => (
+                    {/* CONTENT-003: heading says "Top", so order by stars —
+                        the same "top" notion as the Crown Jewel pick. */}
+                    {sortReposByStars(repos).slice(0, 6).map((repo) => (
                       <div
                         key={repo.id}
                         className="p-4 bg-[#0d1117] border border-[#30363d] rounded-xl flex flex-col justify-between hover:border-purple-500/50 transition-colors group"
@@ -330,7 +380,12 @@ export const App: React.FC = () => {
               </div>
             ) : (
               /* Wrapped Slide Viewer Mode */
-              <div className="py-4">
+              <div
+                role="tabpanel"
+                id="view-panel-wrapped"
+                aria-labelledby="view-mode-wrapped"
+                className="py-4"
+              >
                 <SlideViewer
                   currentSlide={currentSlide}
                   totalSlides={totalSlides}
